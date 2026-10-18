@@ -94,5 +94,34 @@
       "xiaoya_config.json",
       "_bak_*"
     ]
+  },
+  "github_release": {
+    "repo": "wangnan05563/vgril",
+    "asset": {
+      "dir": ".",
+      "glob": "*_release.zip",
+      "exclude_patterns": ["setup", "arm64"],
+      "name_pattern": "^(?<prefix>[A-Za-z][A-Za-z0-9]*?)[-_ ](?<ver>\\d[^\\-_ ]*)?.*$",
+      "publish_copy_pattern": "<PREFIX>-<VER>-release.zip",
+      "rename_for_publish": true
+    },
+    "notes": {
+      "dir": "docs",
+      "template": "release-notes-<VER>.md",
+      "auto_fallback": "release-notes-<VER>.auto.md",
+      "title": "CodexQQSkin <VER>"
+    },
+    "tag": {
+      "from": "asset_name",
+      "version_file_candidates": ["VERSION", "version.txt"],
+      "version_regex": "(\\d+(?:\\.\\d+)+)",
+      "fallback": "date"
+    },
+    "publish_py": "script/publish-release.py",
+    "config_path": "script/config.json",
+    "mirror_env": {
+      "PIP_INDEX_URL": "https://pypi.tuna.tsinghua.edu.cn/simple",
+      "PYTHONIOENCODING": "utf-8"
+    }
   }
 }
