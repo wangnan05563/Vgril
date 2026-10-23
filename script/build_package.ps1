@@ -139,15 +139,51 @@ $argsList.Add($entry)
 
 Write-Host ("  pyinstaller " + ($argsList -join ' ')) -ForegroundColor Gray
 
-# ---- 4.5) 停止可能正在运行的旧实例，释放 dist/CodexQQSkin.exe 文件锁 ----
+# ---- 4.5) 停止可能正在运行的旧实例，释放 dist/<exe> 文件锁 ----
 Write-Step 4.5 "停止可能运行的旧实例（释放 dist 文件锁）"
 # 仅按映像名结束本项目自带打包服务；绝不无差别强杀占用 8080 的其它进程。
-# 旧实例若正在运行，会锁住 dist/CodexQQSkin.exe，导致 PyInstaller 无法覆盖而报 WinError 5。
+# 旧实例若正在运行，会锁住 dist/<exe>，导致 PyInstaller 无法覆盖而报 WinError 5。
+# 映像名全部来自 config（build_safeguards.stop_before_build.image_name + aliases，
+# 未配置该段时回退 service.image_name / build.exe_name），脚本零硬编码（create-bat 规则 13/15）。
 $eapPrev = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
-& taskkill /IM CodexQQSkin.exe /F 2>$null
+$stopImages = [System.Collections.Generic.List[string]]::new()
+$sbb = $null
+if ($cfg.PSObject.Properties.Name -contains 'build_safeguards' -and $cfg.build_safeguards -and
+    $cfg.build_safeguards.PSObject.Properties.Name -contains 'stop_before_build') {
+    $sbb = $cfg.build_safeguards.stop_before_build
+}
+if ($sbb) {
+    # 已配置 build_safeguards.stop_before_build：以配置为准——
+    # enabled 显式为 false 时整体跳过停旧实例（不被兼容回退覆盖）
+    if ($sbb.PSObject.Properties.Name -contains 'enabled' -and $sbb.enabled -eq $true) {
+        if ($sbb.image_name) { $stopImages.Add([string]$sbb.image_name) }
+        if ($sbb.PSObject.Properties.Name -contains 'aliases' -and $sbb.aliases) {
+            foreach ($al in $sbb.aliases) { if ($al) { $stopImages.Add([string]$al) } }
+        }
+    } else {
+        Write-Warn "build_safeguards.stop_before_build.enabled 不为 true，按配置跳过停旧实例"
+    }
+} else {
+    # 兼容：未配置 build_safeguards.stop_before_build 段时回退既有字段（去重）
+    if ($cfg.PSObject.Properties.Name -contains 'service' -and $cfg.service.image_name) {
+        $stopImages.Add([string]$cfg.service.image_name)
+    }
+    if ($cfg.PSObject.Properties.Name -contains 'build' -and $cfg.build.exe_name -and
+        -not $stopImages.Contains([string]$cfg.build.exe_name)) {
+        $stopImages.Add([string]$cfg.build.exe_name)
+    }
+}
+if ($stopImages.Count -eq 0) {
+    Write-Warn "未配置停止映像名（build_safeguards.stop_before_build.image_name），跳过停旧实例"
+} else {
+    foreach ($img in $stopImages) {
+        Write-Host ("  taskkill /IM {0} /F" -f $img) -ForegroundColor Gray
+        & taskkill /IM $img /F 2>$null
+    }
+    Write-Ok ("已尝试结束旧实例：" + ($stopImages -join '，') + "（若不存在则忽略）")
+}
 $ErrorActionPreference = $eapPrev
-Write-Ok "已尝试结束旧实例（若不存在则忽略）"
 
 # ---- 5) 执行打包 ----
 Write-Step 5 "执行打包（预计 30-90 秒）"

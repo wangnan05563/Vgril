@@ -72,6 +72,26 @@
       "keys.example.json"
     ]
   },
+  "build_safeguards": {
+    "_comment": "覆盖式打包（PyInstaller onefile / 覆盖 dist 产物）前的安全护栏。打包前先停止同名映像旧实例释放文件锁，避免 WinError 5。全部参数配置驱动，无硬编码映像名/端口；删除 _comment 即可生效。",
+    "enabled": true,
+    "stop_before_build": {
+      "enabled": true,
+      "image_name": "CodexQQSkin.exe",
+      "aliases": [],
+      "by_port": {
+        "enabled": false,
+        "host": "127.0.0.1",
+        "port": 8080
+      },
+      "fallback_if_not_running": "ignore",
+      "kill_method": "taskkill"
+    },
+    "file_lock_check": {
+      "enabled": true,
+      "target_exe": "dist/CodexQQSkin.exe"
+    }
+  },
   "frontend": {
     "source_dir": ".",
     "dist_dir": "dist",
