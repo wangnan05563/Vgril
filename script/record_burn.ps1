@@ -1,4 +1,4 @@
-# record_burn.ps1
+﻿# record_burn.ps1
 # Record the Codex-QQ-Skin webpage (or any screen) and optionally burn SRT subtitles.
 #
 # Modes:
