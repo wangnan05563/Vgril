@@ -20,6 +20,15 @@ $specDir = Join-Path $root $build.spec_dir
 $entry   = Join-Path $root $build.entry
 $minVer  = $rt.python_min_version
 
+# ---- 0) 卫生护栏：中间产物必须落在仓库外，避免 build/ 重新污染工作空间 ----
+$rootFull = [System.IO.Path]::GetFullPath($root)
+$workFull = [System.IO.Path]::GetFullPath($workDir)
+if ($workFull.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+    Write-Host ("build.work_dir 指向仓库内（{0}），会污染工作空间；请在 config.json 中改到仓库外的公共缓存。" -f $workFull) -ForegroundColor Red
+    exit 6
+}
+Write-Host ("  中间产物目录：{0}（仓库外）" -f $workFull) -ForegroundColor Gray
+
 function Write-Step($n, $msg) { Write-Host ("[步骤 {0}] {1}" -f $n, $msg) -ForegroundColor Cyan }
 function Write-Ok($msg)   { Write-Host ("  [OK]   {0}" -f $msg) -ForegroundColor Green }
 function Write-Warn($m)   { Write-Host ("  [提示] {0}" -f $m) -ForegroundColor Yellow }
@@ -228,5 +237,5 @@ foreach ($cf in $build.companion_files) {
 }
 
 Write-Host "====== 打包完成 ======" -ForegroundColor Green
-Write-Host ("可直接运行：dist\CodexQQSkin.exe  或  script\start.bat") -ForegroundColor Cyan
+Write-Host ("可直接运行：dist\CodexQQSkin.exe  或  script\启动服务.bat") -ForegroundColor Cyan
 exit 0

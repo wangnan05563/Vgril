@@ -23,8 +23,9 @@
     "stop_timeout_seconds": 10
   },
   "runtime": {
+    "_comment": "构建工具链统一放在项目外的公共目录：D:\\code\\_tools\\pyi-build（uv 托管 CPython 3.13.12 + PyInstaller 6.22.3 + fastapi/uvicorn 等运行时依赖），版本锁见 D:\\code\\_tools\\requirements-build.txt。工作空间内不安装任何构建工具/venv，避免被清理或随仓库膨胀。",
     "python_candidates": [
-      "C:\\Users\\hspcadmin\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe",
+      "D:\\code\\_tools\\pyi-build\\Scripts\\python.exe",
       "python3",
       "python",
       "py"
@@ -34,8 +35,8 @@
   },
   "build": {
     "dist_dir": "dist",
-    "work_dir": "build",
-    "spec_dir": "build",
+    "work_dir": "..\\..\\_cache\\build\\Vgril",
+    "spec_dir": "..\\..\\_cache\\build\\Vgril",
     "entry": "run_asgi.py",
     "exe_name": "CodexQQSkin.exe",
     "onefile": true,
@@ -65,15 +66,21 @@
       ["dist/assets", "assets"]
     ],
     "companion_files": [
-      "start.bat",
+      "启动服务.bat",
       "record_burn.ps1",
       "使用说明.html",
       "xiaoya.png",
       "keys.example.json"
     ]
   },
-  "build_safeguards": {
-    "_comment": "覆盖式打包（PyInstaller onefile / 覆盖 dist 产物）前的安全护栏。打包前先停止同名映像旧实例释放文件锁，避免 WinError 5。全部参数配置驱动，无硬编码映像名/端口；删除 _comment 即可生效。",
+  "hygiene": {
+    "_comment": "工作空间卫生护栏（script/check_hygiene.ps1 消费）：防止构建工具与产物重新渗入仓库。阈值与名单全部在此配置，无硬编码。",
+    "enabled": true,
+    "forbid_dirs": ["node_modules", ".venv", "venv", "build", ".tox"],
+    "max_git_mb": 40,
+    "forbid_tracked_globs": ["dist/*.exe", "*.jtl", "*_release.zip", "build/*"]
+  },
+  "build_safeguards": {    "_comment": "覆盖式打包（PyInstaller onefile / 覆盖 dist 产物）前的安全护栏。打包前先停止同名映像旧实例释放文件锁，避免 WinError 5。全部参数配置驱动，无硬编码映像名/端口；删除 _comment 即可生效。",
     "enabled": true,
     "stop_before_build": {
       "enabled": true,
@@ -116,7 +123,7 @@
     ]
   },
   "github_release": {
-    "repo": "wangnan05563/vgril",
+    "repo": "wangnan05563/Vgril",
     "asset": {
       "dir": ".",
       "glob": "*_release.zip",

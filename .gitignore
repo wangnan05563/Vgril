@@ -1,7 +1,6 @@
 # Build artifacts
 build/
-dist/CodexQQSkin.exe
-dist/CodexQQSkin.exe
+dist/*.exe
 dist/_bak_*.exe
 *.spec
 *.pyc
@@ -23,3 +22,14 @@ Thumbs.db
 *.tmp
 *.bak
 *-release.zip
+*_release.zip
+
+# Perf test output (regenerable JMeter result logs / run logs)
+perf/results/
+perf/results_fixed/
+*.jtl
+perf/**/*.log
+
+# ---------- 可重复构建产物（2026-11-16 统一收口）----------
+# release/ 为打包发布出口，整目录可删重建；dist/ 内混有随包分发的前端文件，沿用上方按文件忽略的粒度
+release/
