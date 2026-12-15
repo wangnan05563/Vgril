@@ -9,7 +9,7 @@ import socket, threading, sys, types
 
 # 在导入 server 前，避免 heygen/llm 等模块级联网解析影响；导入后我们再 monkeypatch。
 import importlib.util
-spec = importlib.util.spec_from_file_location("server", r"D:\code\otherProjects\21_Vgril\server.py")
+spec = importlib.util.spec_from_file_location("server", r"D:\Code\otherProjects\21_Vgril\server.py")
 server = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(server)
 
